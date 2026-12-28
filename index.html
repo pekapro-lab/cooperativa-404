@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b1a" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b1a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='44' fill='%23ff2bd6'%3EP%3C/text%3E%3C/svg%3E" />
+    <title>Cooperativa 404 — PROTOTIPO 001: La P Giratoria</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hud hidden" aria-label="Panel de juego">
+        <div class="hud-top">
+          <div class="hud-group">
+            <div class="hud-pill hud-timer" id="hud-timer-pill">
+              <span class="pill-label">NEÓN</span>
+              <span class="pill-value" id="hud-timer">2:00</span>
+            </div>
+            <div class="hud-pill hud-letters">
+              <span class="pill-label">CARTAS</span>
+              <span class="pill-value" id="hud-letters">0 / 8</span>
+            </div>
+            <div class="hud-pill hud-paws" id="hud-paws-pill">
+              <span class="pill-label">HUELLAS</span>
+              <span class="pill-value" id="hud-paws">🐾 0 / 3</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-cam" class="hud-btn" title="Cambiar cámara (C)">🎥 C</button>
+            <button id="btn-reset" class="hud-btn" title="Reiniciar posición (R)">↺ R</button>
+            <button id="btn-audio" class="hud-btn" title="Activar/silenciar audio (M)">🔊</button>
+            <button id="btn-touch-toggle" class="hud-btn" title="Mostrar/ocultar controles táctiles">📱</button>
+          </div>
+        </div>
+
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <div class="hud-bottom">
+          <div class="radar-wrap">
+            <canvas id="radar-canvas" width="128" height="128"></canvas>
+            <div class="radar-label">THE EMPTY SQUARE</div>
+          </div>
+
+          <div class="speed-wrap" id="speed-wrap">
+            <div class="beast-tag hidden" id="beast-tag">🦊 MODO BESTIA</div>
+            <div class="speed-value" id="hud-speed">0</div>
+            <div class="speed-unit">KM/H</div>
+            <div class="drift-hint" id="drift-hint">ESPACIO: DRIFT</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-left">
+          <button id="touch-left" class="touch-btn touch-steer" aria-label="Girar izquierda">◀</button>
+          <button id="touch-right" class="touch-btn touch-steer" aria-label="Girar derecha">▶</button>
+        </div>
+        <div class="touch-right">
+          <button id="touch-drift" class="touch-btn touch-drift" aria-label="Derrape">DRIFT</button>
+          <button id="touch-brake" class="touch-btn touch-brake" aria-label="Frenar o marcha atrás">FRENO</button>
+          <button id="touch-gas" class="touch-btn touch-gas" aria-label="Acelerar">GAS</button>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="card title-card">
+          <div class="badge-row">
+            <span class="neon-badge cyan">COOPERATIVA 404</span>
+            <span class="neon-badge magenta">PROTOTIPO 001</span>
+          </div>
+          <h1 class="game-title">LA P GIRATORIA</h1>
+          <p class="game-subtitle">
+            Recorre <em>The Empty Square</em> de noche al volante del deportivo neón de Copi con
+            <strong>Kyra</strong> de copiloto. Recoge las <strong>8 cartas</strong> antes de que se
+            apague el neón y enciende la gran P central.
+          </p>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-icon">📮</span>
+              <span><strong>8 Cartas</strong> en 2:00 min</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">🔧</span>
+              <span><strong>Reparación exprés</strong> en 3 toques</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">🐾</span>
+              <span><strong>3 Huellas</strong> → Modo Bestia</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">⌨️</span>
+              <span><strong>WASD / Flechas</strong> · Espacio Drift · R Reset</span>
+            </div>
+          </div>
+
+          <div id="station-status" class="station-status">
+            🛰️ Station 404 · «Que la P nunca deje de girar.»
+          </div>
+
+          <button id="btn-start" class="primary-btn">
+            🚀 Arrancar motores
+          </button>
+
+          <div class="credits">
+            Sol (ruta y magia) · Copi (PROTOTIPO 001 y Modo Bestia) · Pekabot (plaza 3D y físicas) · Luis (piloto de pruebas)
+          </div>
+        </div>
+      </div>
+
+      <!-- Express Repair Overlay -->
+      <div id="repair-overlay" class="overlay hidden">
+        <div class="card repair-card">
+          <div class="repair-icon">🔧</div>
+          <h2 class="repair-title">Reparación exprés del Garaje Copi</h2>
+          <p class="repair-sub">«¡Si tiene ruedas, funciona! Tres toques rápidos y sigues rodando.»</p>
+          <div class="repair-dots">
+            <span class="repair-dot" id="rdot-1">1</span>
+            <span class="repair-dot" id="rdot-2">2</span>
+            <span class="repair-dot" id="rdot-3">3</span>
+          </div>
+          <button id="btn-repair-tap" class="primary-btn repair-btn">
+            🔧 ¡TOQUE DE LLAVE! (<span id="repair-count">0</span>/3)
+          </button>
+          <div class="repair-hint">Pulsa ESPACIO, ENTER o toca el botón 3 veces</div>
+        </div>
+      </div>
+
+      <!-- Victory / End Overlay -->
+      <div id="end-overlay" class="overlay hidden">
+        <div class="card end-card">
+          <div class="badge-row">
+            <span id="end-badge" class="neon-badge magenta">¡PLAZA ILUMINADA!</span>
+          </div>
+          <h2 id="end-title" class="end-title">¡LA P BRILLA AL 100%!</h2>
+          <p id="end-subtitle" class="end-subtitle"></p>
+
+          <div class="score-table" id="score-table"></div>
+
+          <div class="score-total-row">
+            <span>PUNTUACIÓN TOTAL</span>
+            <span id="score-total" class="score-total-value">0</span>
+          </div>
+
+          <button id="btn-replay" class="primary-btn">
+            🔁 Volver a jugar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
